@@ -1,5 +1,12 @@
 name: Build PRG PDF
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
 
 jobs:
   build-pdf:
@@ -55,4 +62,9 @@ jobs:
         with:
           name: x16-docs-pdf
           path: artifacts/*
+      - name: Attach PDF to release
+        if: github.event_name == 'release'
+        run: gh release upload "${{ github.event.release.tag_name }}" artifacts/*.pdf --clobber
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
